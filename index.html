@@ -32,6 +32,7 @@
     .modal .save-btn { background: #0f3460; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; width: 100%; font-size: 1rem; }
     .modal .save-btn:hover { background: #1a4a7a; }
     .search { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #333; background: #0f3460; color: #eee; margin-bottom: 20px; font-size: 1rem; }
+    .empty { text-align: center; color: #888; padding: 40px; }
   </style>
 </head>
 <body>
@@ -76,22 +77,43 @@
     let selectedId = null;
 
     async function loadScammers() {
-      const res = await fetch('/api/scammers');
-      allScammers = await res.json();
+      const res = await fetch('data.json');
+      const defaults = await res.json();
+      const stored = JSON.parse(localStorage.getItem('scammers') || 'null');
+      if (stored) {
+        allScammers = stored;
+      } else {
+        allScammers = defaults;
+        localStorage.setItem('scammers', JSON.stringify(defaults));
+      }
       renderList(allScammers);
+    }
+
+    function saveScammers() {
+      localStorage.setItem('scammers', JSON.stringify(allScammers));
     }
 
     function renderList(list) {
       const container = document.getElementById('scammerList');
+      if (list.length === 0) {
+        container.innerHTML = '<div class="empty">No scammers recorded yet.</div>';
+        return;
+      }
       container.innerHTML = list.map(s => `
         <div class="card" onclick="openDetail('${s.id}')">
           <div>
-            <div class="name">${s.discordUsername || s.xboxUsername || 'Unknown'}</div>
-            <div class="ids">Discord: ${s.discordId} | XUID: ${s.xuid}</div>
+            <div class="name">${esc(s.discordUsername || s.xboxUsername || 'Unknown')}</div>
+            <div class="ids">Discord: ${esc(s.discordId)} | XUID: ${esc(s.xuid)}</div>
           </div>
           <span class="badge">Scammer</span>
         </div>
       `).join('');
+    }
+
+    function esc(str) {
+      const d = document.createElement('div');
+      d.textContent = str;
+      return d.innerHTML;
     }
 
     function filterList(query) {
@@ -105,7 +127,7 @@
       renderList(filtered);
     }
 
-    async function openDetail(id) {
+    function openDetail(id) {
       selectedId = id;
       const s = allScammers.find(x => x.id === id);
       document.getElementById('detailName').textContent = s.discordUsername || 'Scammer';
@@ -129,23 +151,27 @@
       document.getElementById(id).classList.remove('active');
     }
 
-    async function addScammer() {
-      const body = {
+    function addScammer() {
+      const newScammer = {
+        id: Date.now().toString(),
         discordId: document.getElementById('addDiscordId').value,
         discordUsername: document.getElementById('addDiscordUsername').value,
         xuid: document.getElementById('addXuid').value,
-        xboxUsername: document.getElementById('addXboxUsername').value
+        xboxUsername: document.getElementById('addXboxUsername').value,
+        addedAt: new Date().toISOString()
       };
-      await fetch('/api/scammers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      allScammers.push(newScammer);
+      saveScammers();
       closeModal('addModal');
-      loadScammers();
+      renderList(allScammers);
     }
 
-    async function deleteScammer() {
+    function deleteScammer() {
       if (!confirm('Remove this scammer?')) return;
-      await fetch(`/api/scammers/${selectedId}`, { method: 'DELETE' });
+      allScammers = allScammers.filter(s => s.id !== selectedId);
+      saveScammers();
       closeModal('detailModal');
-      loadScammers();
+      renderList(allScammers);
     }
 
     loadScammers();
