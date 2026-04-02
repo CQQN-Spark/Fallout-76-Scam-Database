@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScammerDB</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #1a1a2e; color: #eee; min-height: 100vh; }
+    .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+    h1 { text-align: center; color: #e94560; margin-bottom: 20px; font-size: 2rem; }
+    .add-btn { background: #e94560; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 1rem; margin-bottom: 20px; }
+    .add-btn:hover { background: #c73652; }
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .card { background: #16213e; border-radius: 8px; padding: 15px 20px; cursor: pointer; transition: background 0.2s; display: flex; justify-content: space-between; align-items: center; }
+    .card:hover { background: #1a2744; }
+    .card .name { font-weight: 600; font-size: 1.1rem; }
+    .card .ids { color: #888; font-size: 0.85rem; margin-top: 4px; }
+    .badge { background: #e94560; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 100; }
+    .modal-overlay.active { display: flex; }
+    .modal { background: #16213e; border-radius: 12px; padding: 30px; width: 420px; max-width: 90vw; position: relative; }
+    .modal h2 { color: #e94560; margin-bottom: 20px; }
+    .modal .field { margin-bottom: 14px; }
+    .modal .label { color: #888; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 4px; }
+    .modal .value { font-size: 1rem; word-break: break-all; }
+    .modal .close { position: absolute; top: 12px; right: 16px; background: none; border: none; color: #888; font-size: 1.5rem; cursor: pointer; }
+    .modal .close:hover { color: #e94560; }
+    .modal .delete-btn { background: #e94560; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-top: 10px; }
+    .modal .delete-btn:hover { background: #c73652; }
+    .modal input { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #333; background: #0f3460; color: #eee; margin-bottom: 10px; }
+    .modal .save-btn { background: #0f3460; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; width: 100%; font-size: 1rem; }
+    .modal .save-btn:hover { background: #1a4a7a; }
+    .search { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #333; background: #0f3460; color: #eee; margin-bottom: 20px; font-size: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ScammerDB</h1>
+    <input type="text" class="search" placeholder="Search by username or ID..." oninput="filterList(this.value)">
+    <button class="add-btn" onclick="openAddModal()">+ Add Scammer</button>
+    <div class="list" id="scammerList"></div>
+  </div>
+
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal">
+      <button class="close" onclick="closeModal('detailModal')">&times;</button>
+      <h2 id="detailName"></h2>
+      <div class="field"><div class="label">Discord ID</div><div class="value" id="detailDiscordId"></div></div>
+      <div class="field"><div class="label">Discord Username</div><div class="value" id="detailDiscordUsername"></div></div>
+      <div class="field"><div class="label">XUID</div><div class="value" id="detailXuid"></div></div>
+      <div class="field"><div class="label">Xbox Username</div><div class="value" id="detailXboxUsername"></div></div>
+      <div class="field"><div class="label">Added</div><div class="value" id="detailAdded"></div></div>
+      <button class="delete-btn" onclick="deleteScammer()">Delete</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="addModal">
+    <div class="modal">
+      <button class="close" onclick="closeModal('addModal')">&times;</button>
+      <h2>Add Scammer</h2>
+      <div class="label">Discord ID</div>
+      <input type="text" id="addDiscordId" placeholder="123456789012345678">
+      <div class="label">Discord Username</div>
+      <input type="text" id="addDiscordUsername" placeholder="user#0001">
+      <div class="label">XUID</div>
+      <input type="text" id="addXuid" placeholder="2535...">
+      <div class="label">Xbox Username</div>
+      <input type="text" id="addXboxUsername" placeholder="xboxname">
+      <button class="save-btn" onclick="addScammer()">Save</button>
+    </div>
+  </div>
+
+  <script>
+    let allScammers = [];
+    let selectedId = null;
+
+    async function loadScammers() {
+      const res = await fetch('/api/scammers');
+      allScammers = await res.json();
+      renderList(allScammers);
+    }
+
+    function renderList(list) {
+      const container = document.getElementById('scammerList');
+      container.innerHTML = list.map(s => `
+        <div class="card" onclick="openDetail('${s.id}')">
+          <div>
+            <div class="name">${s.discordUsername || s.xboxUsername || 'Unknown'}</div>
+            <div class="ids">Discord: ${s.discordId} | XUID: ${s.xuid}</div>
+          </div>
+          <span class="badge">Scammer</span>
+        </div>
+      `).join('');
+    }
+
+    function filterList(query) {
+      const q = query.toLowerCase();
+      const filtered = allScammers.filter(s =>
+        (s.discordUsername || '').toLowerCase().includes(q) ||
+        (s.xboxUsername || '').toLowerCase().includes(q) ||
+        (s.discordId || '').includes(q) ||
+        (s.xuid || '').includes(q)
+      );
+      renderList(filtered);
+    }
+
+    async function openDetail(id) {
+      selectedId = id;
+      const s = allScammers.find(x => x.id === id);
+      document.getElementById('detailName').textContent = s.discordUsername || 'Scammer';
+      document.getElementById('detailDiscordId').textContent = s.discordId;
+      document.getElementById('detailDiscordUsername').textContent = s.discordUsername;
+      document.getElementById('detailXuid').textContent = s.xuid;
+      document.getElementById('detailXboxUsername').textContent = s.xboxUsername;
+      document.getElementById('detailAdded').textContent = new Date(s.addedAt).toLocaleDateString();
+      document.getElementById('detailModal').classList.add('active');
+    }
+
+    function openAddModal() {
+      document.getElementById('addDiscordId').value = '';
+      document.getElementById('addDiscordUsername').value = '';
+      document.getElementById('addXuid').value = '';
+      document.getElementById('addXboxUsername').value = '';
+      document.getElementById('addModal').classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    async function addScammer() {
+      const body = {
+        discordId: document.getElementById('addDiscordId').value,
+        discordUsername: document.getElementById('addDiscordUsername').value,
+        xuid: document.getElementById('addXuid').value,
+        xboxUsername: document.getElementById('addXboxUsername').value
+      };
+      await fetch('/api/scammers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      closeModal('addModal');
+      loadScammers();
+    }
+
+    async function deleteScammer() {
+      if (!confirm('Remove this scammer?')) return;
+      await fetch(`/api/scammers/${selectedId}`, { method: 'DELETE' });
+      closeModal('detailModal');
+      loadScammers();
+    }
+
+    loadScammers();
+  </script>
+</body>
+</html>
