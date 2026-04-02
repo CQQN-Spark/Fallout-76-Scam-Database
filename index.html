@@ -110,14 +110,24 @@
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
+    .card-desc {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-top: 0.4rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
     .card-ids {
       display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
+      flex-wrap: wrap;
+      gap: 0.2rem 1rem;
+      margin-top: 0.4rem;
     }
     .card-ids span {
       color: var(--text-muted);
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -211,6 +221,11 @@
       <button class="modal-close" id="modalClose">&times;</button>
       <h2 id="mName"></h2>
       <div class="field">
+        <div class="field-label">Description</div>
+        <div class="field-value" id="mDesc"></div>
+      </div>
+      <hr class="divider">
+      <div class="field">
         <div class="field-label">Discord ID</div>
         <div class="field-value" id="mDiscordId"></div>
       </div>
@@ -218,7 +233,6 @@
         <div class="field-label">Discord Username</div>
         <div class="field-value" id="mDiscordUser"></div>
       </div>
-      <hr class="divider">
       <div class="field">
         <div class="field-label">XUID</div>
         <div class="field-value" id="mXuid"></div>
@@ -261,6 +275,7 @@
               ${esc(s.discordUsername || s.xboxUsername || 'Unknown')}
               <span class="tag">Scammer</span>
             </div>
+            ${s.description ? `<div class="card-desc">${esc(s.description)}</div>` : ''}
             <div class="card-ids">
               <span>Discord: ${esc(s.discordId)}</span>
               <span>XUID: ${esc(s.xuid)}</span>
@@ -275,6 +290,7 @@
       render(data.filter(s =>
         (s.discordUsername || '').toLowerCase().includes(q) ||
         (s.xboxUsername || '').toLowerCase().includes(q) ||
+        (s.description || '').toLowerCase().includes(q) ||
         (s.discordId || '').includes(q) ||
         (s.xuid || '').includes(q)
       ));
@@ -295,6 +311,7 @@
       const s = data.find(x => x.id === id);
       if (!s) return;
       $('mName').textContent = s.discordUsername || 'Scammer';
+      $('mDesc').textContent = s.description || 'No description provided.';
       $('mDiscordId').textContent = s.discordId;
       $('mDiscordUser').textContent = s.discordUsername;
       $('mXuid').textContent = s.xuid;
