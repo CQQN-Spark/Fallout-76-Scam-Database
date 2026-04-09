@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Fallout 76 Scammer Database</title>
-  <meta name="description" content="Public database of known scammers in Fallout 76 with Discord and Xbox information.">
+  <meta name="description" content="Public database of known scammers in Fallout 76. Search Discord, Xbox, and PSN IDs.">
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
@@ -99,6 +99,7 @@
       display: flex;
       align-items: center;
       gap: 0.5rem;
+      flex-wrap: wrap;
     }
     .card-name .tag {
       background: var(--accent);
@@ -109,6 +110,11 @@
       font-weight: 500;
       text-transform: uppercase;
       letter-spacing: 0.5px;
+    }
+    .card-name .platform {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 400;
     }
     .card-desc {
       color: var(--text-muted);
@@ -122,16 +128,14 @@
     .card-ids {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.2rem 1rem;
+      gap: 0.3rem 1rem;
       margin-top: 0.4rem;
     }
     .card-ids span {
       color: var(--text-muted);
       font-size: 0.75rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
+    .card-ids .label { color: #666; }
     .empty {
       text-align: center;
       color: var(--text-muted);
@@ -176,6 +180,11 @@
       margin-bottom: 1.25rem;
       padding-right: 2rem;
     }
+    .modal h2 .platform {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
     .field { margin-bottom: 1rem; }
     .field-label {
       color: var(--text-muted);
@@ -189,6 +198,14 @@
       word-break: break-all;
       user-select: all;
     }
+    .section-title {
+      font-size: 0.75rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 1.25rem 0 0.75rem;
+    }
+    .section-title:first-of-type { margin-top: 0; }
     .divider {
       border: none;
       border-top: 1px solid var(--border);
@@ -200,6 +217,7 @@
       font-size: 0.75rem;
       padding: 2rem 1rem 1rem;
     }
+    footer a { color: var(--accent); text-decoration: none; }
   </style>
 </head>
 <body>
@@ -210,7 +228,7 @@
 
   <main>
     <div class="search-wrap">
-      <input type="text" class="search" placeholder="Search username or ID..." id="searchInput">
+      <input type="text" class="search" placeholder="Search username, ID, or description..." id="searchInput">
       <div class="count" id="count"></div>
     </div>
     <div class="grid" id="list"></div>
@@ -219,12 +237,13 @@
   <div class="modal-bg" id="modal">
     <div class="modal">
       <button class="modal-close" id="modalClose">&times;</button>
-      <h2 id="mName"></h2>
+      <h2 id="mName"><span class="platform" id="mPlatforms"></span></h2>
       <div class="field">
         <div class="field-label">Description</div>
         <div class="field-value" id="mDesc"></div>
       </div>
-      <hr class="divider">
+      <div class="divider"></div>
+      
       <div class="field">
         <div class="field-label">Discord ID</div>
         <div class="field-value" id="mDiscordId"></div>
@@ -233,15 +252,24 @@
         <div class="field-label">Discord Username</div>
         <div class="field-value" id="mDiscordUser"></div>
       </div>
+
+      <div class="section-title">Xbox</div>
       <div class="field">
         <div class="field-label">XUID</div>
         <div class="field-value" id="mXuid"></div>
       </div>
       <div class="field">
-        <div class="field-label">Xbox Username</div>
+        <div class="field-label">Gamertag</div>
         <div class="field-value" id="mXboxUser"></div>
       </div>
-      <hr class="divider">
+
+      <div class="section-title">PlayStation</div>
+      <div class="field">
+        <div class="field-label">PSN Online ID</div>
+        <div class="field-value" id="mPsnId"></div>
+      </div>
+
+      <div class="divider"></div>
       <div class="field">
         <div class="field-label">Date Added</div>
         <div class="field-value" id="mDate"></div>
@@ -249,7 +277,7 @@
     </div>
   </div>
 
-  <footer>Fallout 76 Scammer Database &mdash; community maintained</footer>
+  <footer>Fallout 76 Scammer Database &mdash; <a href="https://github.com">submit additions via GitHub</a></footer>
 
   <script>
     const $ = id => document.getElementById(id);
@@ -267,18 +295,27 @@
       return d.innerHTML;
     }
 
+    function getPlatforms(s) {
+      const p = [];
+      if (s.xboxUsername || s.xuid) p.push('Xbox');
+      if (s.psnOnlineId) p.push('PSN');
+      return p.length ? p.join(' / ') : 'Unknown';
+    }
+
     function render(list) {
       $('list').innerHTML = list.length
         ? list.map(s => `
           <div class="card" tabindex="0" data-id="${s.id}" role="button" aria-label="View ${esc(s.discordUsername || s.xboxUsername || 'scammer')}">
             <div class="card-name">
-              ${esc(s.discordUsername || s.xboxUsername || 'Unknown')}
+              ${esc(s.discordUsername || s.xboxUsername || s.psnOnlineId || 'Unknown')}
               <span class="tag">Scammer</span>
+              <span class="platform">${getPlatforms(s)}</span>
             </div>
             ${s.description ? `<div class="card-desc">${esc(s.description)}</div>` : ''}
             <div class="card-ids">
-              <span>Discord: ${esc(s.discordId)}</span>
-              <span>XUID: ${esc(s.xuid)}</span>
+              ${s.discordId ? `<span><span class="label">Discord:</span> ${esc(s.discordId)}</span>` : ''}
+              ${s.xuid ? `<span><span class="label">XUID:</span> ${esc(s.xuid)}</span>` : ''}
+              ${s.psnOnlineId ? `<span><span class="label">PSN:</span> ${esc(s.psnOnlineId)}</span>` : ''}
             </div>
           </div>`).join('')
         : '<div class="empty">No results found</div>';
@@ -290,6 +327,7 @@
       render(data.filter(s =>
         (s.discordUsername || '').toLowerCase().includes(q) ||
         (s.xboxUsername || '').toLowerCase().includes(q) ||
+        (s.psnOnlineId || '').toLowerCase().includes(q) ||
         (s.description || '').toLowerCase().includes(q) ||
         (s.discordId || '').includes(q) ||
         (s.xuid || '').includes(q)
@@ -310,12 +348,14 @@
     function openModal(id) {
       const s = data.find(x => x.id === id);
       if (!s) return;
-      $('mName').textContent = s.discordUsername || 'Scammer';
+      $('mName').childNodes[0].textContent = s.discordUsername || s.xboxUsername || s.psnOnlineId || 'Scammer';
+      $('mPlatforms').textContent = getPlatforms(s);
       $('mDesc').textContent = s.description || 'No description provided.';
-      $('mDiscordId').textContent = s.discordId;
-      $('mDiscordUser').textContent = s.discordUsername;
-      $('mXuid').textContent = s.xuid;
-      $('mXboxUser').textContent = s.xboxUsername;
+      $('mDiscordId').textContent = s.discordId || '-';
+      $('mDiscordUser').textContent = s.discordUsername || '-';
+      $('mXuid').textContent = s.xuid || '-';
+      $('mXboxUser').textContent = s.xboxUsername || '-';
+      $('mPsnId').textContent = s.psnOnlineId || '-';
       $('mDate').textContent = new Date(s.addedAt).toLocaleDateString();
       $('modal').classList.add('open');
     }
