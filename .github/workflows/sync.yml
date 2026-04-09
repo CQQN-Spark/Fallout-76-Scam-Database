@@ -46,11 +46,10 @@ jobs:
           token: ${{ secrets.PAT }}
           path: public-site
 
-      - name: Copy files to public repo
+      - name: Copy public-only index.html (no data)
         run: |
-          cp index.html public-site/
-          cp data.json public-site/
-          cp -r .github public-site/
+          cp index-public.html public-site/index.html
+          # Don't copy data.json - keep it private
 
       - name: Commit and push to public
         run: |
@@ -58,5 +57,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add .
-          git diff --cached --quiet || git commit -m "Sync from private repo"
+          git diff --cached --quiet || git commit -m "Update public site (data kept private)"
           git push

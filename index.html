@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Fallout 76 Scammer Database</title>
-  <meta name="description" content="Public database of known scammers in Fallout 76. Search Discord, Xbox, and PSN IDs.">
+  <meta name="description" content="Community-driven scammer database for Fallout 76 players.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☢️</text></svg>">
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -66,271 +66,102 @@
       margin-top: 0.5rem;
     }
     main {
-      max-width: 1100px;
+      max-width: 800px;
       margin: 0 auto;
-      padding: 1.5rem 1rem;
+      padding: 2rem 1rem;
+      text-align: center;
     }
-    .search-wrap {
-      position: sticky;
-      top: 0;
-      background: var(--bg);
-      padding: 0.75rem 0;
-      z-index: 10;
-      backdrop-filter: blur(8px);
+    .hero {
+      padding: 2rem 0;
     }
-    .search {
-      width: 100%;
-      padding: 0.875rem 1.25rem;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+    .hero-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+    .hero h2 {
+      font-size: 1.5rem;
       color: var(--text);
-      font-size: 1rem;
-      outline: none;
-      transition: all 0.2s;
+      margin-bottom: 1rem;
     }
-    .search:focus { 
-      border-color: var(--accent); 
-      box-shadow: 0 0 0 3px var(--accent-glow);
+    .hero p {
+      color: var(--text-dim);
+      max-width: 500px;
+      margin: 0 auto 1.5rem;
+      line-height: 1.7;
     }
-    .search::placeholder { color: var(--text-muted); }
-    .count {
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      margin-top: 0.75rem;
-      display: flex;
+    .private-badge {
+      display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-    }
-    .count::before {
-      content: '☢';
+      background: rgba(74, 222, 128, 0.1);
+      border: 1px solid var(--accent);
       color: var(--accent);
+      padding: 0.5rem 1rem;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 1.5rem;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1rem;
-      margin-top: 1rem;
+    .private-badge::before {
+      content: '🔒';
     }
-    @media (min-width: 640px) {
-      .grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (min-width: 900px) {
-      .grid { grid-template-columns: repeat(3, 1fr); }
-    }
-    .card {
+    .cta-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 1.25rem;
-      cursor: pointer;
-      transition: all 0.2s;
-      position: relative;
-      overflow: hidden;
+      padding: 2rem;
+      margin-top: 2rem;
     }
-    .card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--accent), var(--accent-dim));
-      opacity: 0;
-      transition: opacity 0.2s;
-    }
-    .card:hover, .card:focus-visible {
-      background: var(--surface-hover);
-      border-color: var(--border-light);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-    }
-    .card:hover::before, .card:focus-visible::before { opacity: 1; }
-    .card-name {
-      font-weight: 600;
-      font-size: 1.1rem;
-      margin-bottom: 0.5rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-    .card-name .tag {
-      background: linear-gradient(135deg, var(--danger), #dc2626);
-      color: #fff;
-      font-size: 0.6rem;
-      padding: 0.2rem 0.6rem;
-      border-radius: 20px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .card-name .platforms {
-      display: flex;
-      gap: 0.4rem;
-      margin-left: auto;
-    }
-    .platform-badge {
-      font-size: 0.65rem;
-      padding: 0.15rem 0.5rem;
-      border-radius: 6px;
-      font-weight: 500;
-    }
-    .platform-badge.xbox {
-      background: rgba(0, 255, 0, 0.15);
-      color: #4ade80;
-    }
-    .platform-badge.psn {
-      background: rgba(0, 104, 255, 0.2);
-      color: #60a5fa;
-    }
-    .card-desc {
-      color: var(--text-dim);
-      font-size: 0.85rem;
-      margin-top: 0.6rem;
-      line-height: 1.5;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .card-ids {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem 1rem;
-      margin-top: 0.75rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--border);
-    }
-    .card-ids span {
-      color: var(--text-muted);
-      font-size: 0.75rem;
-      font-family: 'Consolas', monospace;
-    }
-    .card-ids .label { 
-      color: var(--accent);
-      font-weight: 500;
-    }
-    .empty {
-      text-align: center;
-      color: var(--text-muted);
-      padding: 4rem 1rem;
-      font-size: 1.1rem;
-    }
-    .empty::before {
-      content: '🔍';
-      display: block;
-      font-size: 3rem;
-      margin-bottom: 1rem;
-      opacity: 0.5;
-    }
-    .modal-bg {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.8);
-      justify-content: center;
-      align-items: center;
-      z-index: 100;
-      padding: 1rem;
-      backdrop-filter: blur(4px);
-    }
-    .modal-bg.open { display: flex; }
-    .modal {
-      background: var(--bg-alt);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 1.75rem;
-      width: 100%;
-      max-width: 480px;
-      position: relative;
-      max-height: 90vh;
-      overflow-y: auto;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-    }
-    .modal-close {
-      position: absolute;
-      top: 1rem;
-      right: 1rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      font-size: 1.25rem;
-      cursor: pointer;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s;
-    }
-    .modal-close:hover { 
-      background: var(--danger);
-      color: #fff;
-      border-color: var(--danger);
-    }
-    .modal h2 {
-      font-size: 1.35rem;
-      margin-bottom: 0.5rem;
-      padding-right: 2.5rem;
-      color: var(--text);
-    }
-    .modal h2 .platforms {
-      display: flex;
-      gap: 0.4rem;
-      margin-top: 0.4rem;
-    }
-    .modal-desc {
-      color: var(--text-dim);
-      font-size: 0.95rem;
-      margin-bottom: 1.25rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--border);
-      line-height: 1.6;
-    }
-    .field { margin-bottom: 1rem; }
-    .field-label {
-      color: var(--accent);
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 0.25rem;
-      font-weight: 600;
-    }
-    .field-value {
-      font-size: 0.95rem;
-      word-break: break-all;
-      user-select: all;
-      font-family: 'Consolas', 'Monaco', monospace;
-      background: var(--surface);
-      padding: 0.5rem 0.75rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-    .section-title {
-      font-size: 0.75rem;
+    .cta-box h3 {
       color: var(--warning);
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+    }
+    .cta-box p {
+      color: var(--text-dim);
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+    }
+    .cta-box a {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--bg);
+      text-decoration: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .cta-box a:hover {
+      background: var(--accent-dim);
+      transform: translateY(-2px);
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-top: 2rem;
+      text-align: left;
+    }
+    @media (min-width: 600px) {
+      .info-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+    .info-card h4 {
+      color: var(--accent);
+      font-size: 0.8rem;
       text-transform: uppercase;
       letter-spacing: 1px;
-      margin: 1.5rem 0 0.75rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
+      margin-bottom: 0.5rem;
     }
-    .section-title::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-    .section-title:first-of-type { margin-top: 0; }
-    .divider {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 1rem 0;
+    .info-card p {
+      color: var(--text-dim);
+      font-size: 0.9rem;
     }
     footer {
       text-align: center;
@@ -346,175 +177,53 @@
       font-weight: 500;
     }
     footer a:hover { text-decoration: underline; }
-    .btn-copy {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 0.25rem 0.5rem;
-      border-radius: 4px;
-      font-size: 0.7rem;
-      cursor: pointer;
-      margin-left: 0.5rem;
-      font-family: inherit;
-    }
-    .btn-copy:hover {
-      background: var(--accent);
-      color: var(--bg);
-      border-color: var(--accent);
-    }
   </style>
 </head>
 <body>
   <header>
     <h1>☢️ Fallout 76 <span>Scammer Database</span></h1>
-    <p>Known scammers &mdash; do not trade with these players</p>
+    <p>Protecting the community from scammers</p>
   </header>
 
   <main>
-    <div class="search-wrap">
-      <input type="text" class="search" placeholder="Search username, ID, or description..." id="searchInput">
-      <div class="count" id="count"></div>
+    <div class="hero">
+      <div class="hero-icon">☢️</div>
+      <div class="private-badge">Data is kept private</div>
+      <h2>Protecting Trader Information</h2>
+      <p>Our scammer database is designed to keep trader information secure. Scammer data is stored privately and only shared with verified community members.</p>
     </div>
-    <div class="grid" id="list"></div>
+
+    <div class="cta-box">
+      <h3>Report a Scammer</h3>
+      <p>If you've been scammed in Fallout 76, report it to our community. Include as much information as possible:</p>
+      <ul style="text-align: left; color: var(--text-dim); margin-bottom: 1rem; padding-left: 1.5rem;">
+        <li>Discord username and ID</li>
+        <li>Xbox gamertag and XUID</li>
+        <li>PSN Online ID (if applicable)</li>
+        <li>Description of what happened</li>
+        <li>Proof of scam (screenshots, messages)</li>
+      </ul>
+      <a href="https://github.com/CQQN-Spark/Fallout-76-Scam-Database-Backend/issues/new?template=report.md">Submit Report via GitHub</a>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <h4>Discord</h4>
+        <p>Join our Discord server to verify traders and check scammer status before trading.</p>
+      </div>
+      <div class="info-card">
+        <h4>Xbox</h4>
+        <p>Check XUIDs and gamertags against our database before accepting any trades.</p>
+      </div>
+      <div class="info-card">
+        <h4>PlayStation</h4>
+        <p>PSN IDs are also tracked. Always verify before trading across platforms.</p>
+      </div>
+    </div>
   </main>
 
-  <div class="modal-bg" id="modal">
-    <div class="modal">
-      <button class="modal-close" id="modalClose">&times;</button>
-      <h2 id="mName">
-        <span id="mPlatforms" class="platforms"></span>
-      </h2>
-      <div class="modal-desc" id="mDesc"></div>
-      
-      <div class="field">
-        <div class="field-label">Discord ID</div>
-        <div class="field-value" id="mDiscordId"></div>
-      </div>
-      <div class="field">
-        <div class="field-label">Discord Username</div>
-        <div class="field-value" id="mDiscordUser"></div>
-      </div>
-
-      <div class="section-title">Xbox</div>
-      <div class="field">
-        <div class="field-label">XUID</div>
-        <div class="field-value" id="mXuid"></div>
-      </div>
-      <div class="field">
-        <div class="field-label">Gamertag</div>
-        <div class="field-value" id="mXboxUser"></div>
-      </div>
-
-      <div class="section-title">PlayStation</div>
-      <div class="field">
-        <div class="field-label">PSN Online ID</div>
-        <div class="field-value" id="mPsnId"></div>
-      </div>
-
-      <div class="divider"></div>
-      <div class="field">
-        <div class="field-label">Date Added</div>
-        <div class="field-value" id="mDate"></div>
-      </div>
-    </div>
-  </div>
-
   <footer>
-    Fallout 76 Scammer Database &mdash; <a href="https://github.com">submit additions via GitHub</a>
+    Fallout 76 Scammer Database &mdash; Community maintained &mdash; <a href="https://github.com/CQQN-Spark/Fallout-76-Scam-Database">View on GitHub</a>
   </footer>
-
-  <script>
-    const $ = id => document.getElementById(id);
-    let data = [];
-
-    async function init() {
-      const res = await fetch('data.json');
-      data = await res.json();
-      render(data);
-    }
-
-    function esc(s) {
-      const d = document.createElement('div');
-      d.textContent = s;
-      return d.innerHTML;
-    }
-
-    function getPlatformBadges(s) {
-      const badges = [];
-      if (s.xboxUsername || s.xuid) badges.push('<span class="platform-badge xbox">Xbox</span>');
-      if (s.psnOnlineId) badges.push('<span class="platform-badge psn">PSN</span>');
-      return badges.join('');
-    }
-
-    function render(list) {
-      $('list').innerHTML = list.length
-        ? list.map(s => `
-          <div class="card" tabindex="0" data-id="${s.id}" role="button" aria-label="View ${esc(s.discordUsername || s.xboxUsername || 'scammer')}">
-            <div class="card-name">
-              ${esc(s.discordUsername || s.xboxUsername || s.psnOnlineId || 'Unknown')}
-              <span class="tag">Scammer</span>
-              <span class="platforms">${getPlatformBadges(s)}</span>
-            </div>
-            ${s.description ? `<div class="card-desc">${esc(s.description)}</div>` : ''}
-            <div class="card-ids">
-              ${s.discordId ? `<span><span class="label">Discord:</span> ${esc(s.discordId)}</span>` : ''}
-              ${s.xuid ? `<span><span class="label">XUID:</span> ${esc(s.xuid)}</span>` : ''}
-              ${s.psnOnlineId ? `<span><span class="label">PSN:</span> ${esc(s.psnOnlineId)}</span>` : ''}
-            </div>
-          </div>`).join('')
-        : '<div class="empty">No results found</div>';
-      $('count').textContent = `${list.length} record${list.length !== 1 ? 's' : ''} in database`;
-    }
-
-    $('searchInput').addEventListener('input', e => {
-      const q = e.target.value.toLowerCase();
-      render(data.filter(s =>
-        (s.discordUsername || '').toLowerCase().includes(q) ||
-        (s.xboxUsername || '').toLowerCase().includes(q) ||
-        (s.psnOnlineId || '').toLowerCase().includes(q) ||
-        (s.description || '').toLowerCase().includes(q) ||
-        (s.discordId || '').includes(q) ||
-        (s.xuid || '').includes(q)
-      ));
-    });
-
-    $('list').addEventListener('click', e => {
-      const card = e.target.closest('.card');
-      if (card) openModal(card.dataset.id);
-    });
-    $('list').addEventListener('keydown', e => {
-      if (e.key === 'Enter') {
-        const card = e.target.closest('.card');
-        if (card) openModal(card.dataset.id);
-      }
-    });
-
-    function openModal(id) {
-      const s = data.find(x => x.id === id);
-      if (!s) return;
-      $('mName').childNodes[0].textContent = s.discordUsername || s.xboxUsername || s.psnOnlineId || 'Scammer';
-      $('mPlatforms').innerHTML = getPlatformBadges(s);
-      $('mDesc').textContent = s.description || 'No description provided.';
-      $('mDiscordId').textContent = s.discordId || '-';
-      $('mDiscordUser').textContent = s.discordUsername || '-';
-      $('mXuid').textContent = s.xuid || '-';
-      $('mXboxUser').textContent = s.xboxUsername || '-';
-      $('mPsnId').textContent = s.psnOnlineId || '-';
-      $('mDate').textContent = new Date(s.addedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-      $('modal').classList.add('open');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeModal() {
-      $('modal').classList.remove('open');
-      document.body.style.overflow = '';
-    }
-
-    $('modalClose').onclick = closeModal;
-    $('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-
-    init();
-  </script>
 </body>
 </html>
