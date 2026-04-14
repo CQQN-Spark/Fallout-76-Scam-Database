@@ -420,17 +420,29 @@
   </div>
 
   <footer>
-    Fallout 76 Scammer Database &mdash; <a href="https://github.com">submit additions via GitHub</a>
+    Fallout 76 Scammer Database &mdash; <a href="https://github.com/CQQN-Spark/Fallout-76-Scam-Database-Backend">submit additions via GitHub</a>
   </footer>
 
+  <script src="data.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     let data = [];
 
     async function init() {
-      const res = await fetch('data.json');
-      data = await res.json();
-      render(data);
+      // Load data from backend-generated JS file (not exposed directly in repo)
+      if (typeof SCAMMERS !== 'undefined') {
+        data = SCAMMERS;
+        render(data);
+      } else {
+        // Fallback: try loading from data.json (for local dev)
+        try {
+          const res = await fetch('data.json');
+          data = await res.json();
+          render(data);
+        } catch (e) {
+          document.getElementById('list').innerHTML = '<div class="empty">Unable to load data</div>';
+        }
+      }
     }
 
     function esc(s) {
