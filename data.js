@@ -18,4 +18,4 @@ window.SCAMMERS = [
     "description": "Chargeback fraud on in-game items. Sold items then reversed payment through their bank.",
     "addedAt": "2024-02-20T14:45:00.000Z"
   }
-];
+]
